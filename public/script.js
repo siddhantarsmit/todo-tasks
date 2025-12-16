@@ -1,7 +1,7 @@
-const API_URL = "http://localhost:3000";
+const API_URL = "http://localhost:3000/todos";  // FIXED
 
 async function loadTodos() {
-  const res = await fetch(`${API_URL}/todos`);
+  const res = await fetch(API_URL);
   const todos = await res.json();
 
   const list = document.getElementById("todo-list");
@@ -12,13 +12,8 @@ async function loadTodos() {
     div.className = "todo-item";
 
     div.innerHTML = `
-      <span class="${t.completed ? "completed" : ""}">${t.title}</span>
-      <div>
-        <button onclick="toggleTodo(${t.id}, ${!t.completed})">
-          ${t.completed ? "Undo" : "Done"}
-        </button>
-        <button onclick="deleteTodo(${t.id})">Delete</button>
-      </div>
+      <span>${t.title}</span>
+      <button onclick="deleteTodo('${t.id}')">Delete</button>
     `;
 
     list.appendChild(div);
@@ -30,7 +25,7 @@ async function addTodo() {
   const title = input.value.trim();
   if (!title) return;
 
-  await fetch(`${API_URL}/todos`, {
+  await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title })
@@ -40,19 +35,11 @@ async function addTodo() {
   loadTodos();
 }
 
-async function toggleTodo(id, completed) {
-  await fetch(`${API_URL}/todos/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ completed })
-  });
+async function deleteTodo(id) {
+  await fetch(`${API_URL}/${id}`, { method: "DELETE" });
   loadTodos();
 }
 
-async function deleteTodo(id) {
-  await fetch(`${API_URL}/todos/${id}`, { method: "DELETE" });
-  loadTodos();
-}
+document.getElementById("add-btn").addEventListener("click", addTodo);
 
 loadTodos();
-    

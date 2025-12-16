@@ -8,7 +8,8 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install only production deps
-RUN npm install --only=production
+RUN npm install
+RUN npm install cors
 
 # Copy the rest of the app
 COPY . .
